@@ -20,7 +20,7 @@
   textarea { min-height:84px; resize:vertical; }
   .row { display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
   .row input[type=number] { width:90px; border:1px solid var(--line); border-radius:10px; padding:8px; font:inherit; background:transparent; color:inherit; }
-  .chip { display:inline-flex; gap:6px; align-items:center; border:1px solid var(--line); border-radius:999px; padding:5px 12px; font-size:14px; cursor:pointer; }
+  .chip { background:transparent; color:inherit; font:inherit; display:inline-flex; gap:6px; align-items:center; border:1px solid var(--line); border-radius:999px; padding:5px 12px; font-size:14px; cursor:pointer; }
   .rule { font-size:14px; color:var(--sub); margin-top:10px; }
   .rule b { color:var(--ink); }
   ul.res { list-style:none; padding:0; margin:0; }
@@ -39,7 +39,13 @@
 
   <div class="card">
     <label for="notice">① 공고의 글자 수 규정 문장 붙여넣기</label>
-    <p class="hint">예: 슬로건(띄어쓰기와 문장부호를 제외한 10자 이내) · <button class="ex" id="ex1" type="button">예시 넣기</button></p>
+    <p class="hint">자주 나오는 규정을 눌러도 돼요:</p>
+    <div class="row" style="margin-bottom:10px">
+      <button class="chip preset" type="button" data-rule="표어 10자 이내(띄어쓰기와 문장부호 제외)">10자 · 띄어쓰기 제외</button>
+      <button class="chip preset" type="button" data-rule="슬로건 15자 이내(띄어쓰기 포함)">15자 · 띄어쓰기 포함</button>
+      <button class="chip preset" type="button" data-rule="명칭 8자 이내(공백 제외)">이름 8자</button>
+      <button class="chip preset" type="button" data-rule="설명 공백 포함 100자 이내">설명 100자</button>
+    </div>
     <textarea id="notice" placeholder="공고에서 글자 수가 나오는 줄을 그대로 붙여넣으세요"></textarea>
     <div class="row" style="margin-top:10px">
       <span>한도</span><input type="number" id="limit" min="1" max="500" placeholder="자">
@@ -50,7 +56,7 @@
   </div>
 
   <div class="card">
-    <label for="works">② 응모작 (한 줄에 하나)</label>
+    <label for="works">② 응모작 (한 줄에 하나) — 아래 예시를 지우고 내 것을 넣어 보세요</label>
     <textarea id="works" placeholder="폰은 잠시, 꿈은 틈틈이"></textarea>
   </div>
 
@@ -126,12 +132,11 @@ function applyNotice() {
 
 $("notice").addEventListener("input", applyNotice);
 for (const id of ["limit", "spaces", "punct", "works"]) $(id).addEventListener("input", render);
-$("ex1").addEventListener("click", () => {
-  $("notice").value = "- 슬로건(띄어쓰기와 문장부호를 제외한 10자 이내, 불필요한 외국어 사용 지양)\n- 의미(공백 포함 300자 이내)";
-  $("works").value = "육십 년 단종, 영원한 영월\n천년의 숨결 단종의 꿈을 잇다";
-  applyNotice();
-});
-render();
+for (const b of document.querySelectorAll(".preset")) b.addEventListener("click", () => { $("notice").value = b.dataset.rule; applyNotice(); });
+// 처음 온 사람이 바로 결과를 보도록 예시를 채워 둠(지우고 자기 것 넣으면 됨)
+$("notice").value = "- 슬로건(띄어쓰기와 문장부호를 제외한 10자 이내, 불필요한 외국어 사용 지양)\n- 의미(공백 포함 300자 이내)";
+$("works").value = "육십 년 단종, 영원한 영월\n천년의 숨결 단종의 꿈을 잇다";
+applyNotice();
 </script>
 </body>
 </html>
